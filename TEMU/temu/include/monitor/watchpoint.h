@@ -4,18 +4,16 @@
 #include "common.h"
 
 typedef struct watchpoint {
-	int NO;
-	struct watchpoint *next;
+    int NO;
+    struct watchpoint *next;
 
-	/* TODO: Add more members if necessary (expression, last value, ...). */
+    /* B: source expression and the value observed at the last check. */
+    char *expression;
+    uint32_t old_value;
 } WP;
 
 /*
- * Debugger-facing watchpoint interface.
- *
- * The watchpoint implementation lives in watchpoint.c and is owned by
- * teammate B. The command layer in ui.c is deliberately kept independent
- * of the concrete WP pool/list layout by using these four functions.
+ * Debugger-facing watchpoint interface (B's module).
  *
  * wp_add():
  *   >= 0 : new watchpoint number
@@ -26,11 +24,14 @@ typedef struct watchpoint {
  * wp_delete() returns true only when the given number existed.
  *
  * wp_check_all() is called by the CPU loop after each instruction. It
- * prints the trigger message itself and returns true when execution
- * should stop. It should update the stored value before returning so a
- * subsequent "c" does not stop on the same change again. The CPU loop is
- * responsible for setting temu_state = STOP before returning.
+ * re-evaluates every active watchpoint, prints one trigger message per
+ * changed watchpoint, updates the saved values, and returns true when
+ * execution should stop.  All changed watchpoints are reported before
+ * returning; the saved values are updated so a following "c" does not
+ * stop on the same change again.  The CPU loop is responsible for
+ * setting temu_state = STOP before returning.
  */
+void init_wp_pool(void);
 void wp_display(void);
 int wp_add(const char *expression);
 bool wp_delete(int no);

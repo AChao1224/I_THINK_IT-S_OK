@@ -1,6 +1,6 @@
 include loongarch_sc/src/Makefile.testcase
 
-.PHONY: run clean test-c test-a
+.PHONY: run clean test-c test-a test-b
 
 PYTHON ?= python3
 
@@ -53,6 +53,11 @@ test-c:
 test-a:
 	$(PYTHON) tests/a/test_la32_cpu.py
 
+# B's expression/watchpoint regression uses the real B modules, the real CPU
+# core, C's command layer and only the portable readline stub.
+test-b:
+	$(PYTHON) tests/b/test_b_integration.py
+
 clean-temu:
 	rm -f -r $(BUILD_DIR)
 
@@ -60,6 +65,7 @@ clean:
 	rm -f -r $(BUILD_DIR)
 	rm -f -r ./loongarch_sc/build
 	rm -f -r tests/c/.work
+	rm -f -r tests/b/.work
 	rm -f log.txt
 	rm -f goldentrace.txt
 	rm -f *.bin
