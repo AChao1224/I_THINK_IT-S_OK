@@ -1,5 +1,7 @@
 # 1. TEMU工程目录介绍
 
+> 本组：第 27 组；目标 ISA：LoongArch32 Level 2；随机指令：`slti`、`srl.w`、`blt`（已按教师发布的随机指令分配表核对）。
+
 · 目录结构：
 
 	+--loongarch_sc/        	: 测试程序目录

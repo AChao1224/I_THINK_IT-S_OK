@@ -17,6 +17,9 @@ import struct
 import sys
 from pathlib import Path
 
+# Do not leave tests/c/__pycache__ in the repository when importing C's helper.
+sys.dont_write_bytecode = True
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]  # .../TEMU
 
@@ -31,8 +34,9 @@ WORK = HERE / ".work"
 
 # Register numbers used by the test program.
 ZERO, RA, TP, SP = 0, 1, 2, 3
-A0, A1, A2, A3, A4, A5, A6 = 4, 5, 6, 7, 8, 9, 10
+A0, A1, A2, A3, A4, A5, A6, A7 = 4, 5, 6, 7, 8, 9, 10, 11
 T0, T1, T2, T3, T4, T5, T6, T7, T8 = 12, 13, 14, 15, 16, 17, 18, 19, 20
+X, FP = 21, 22
 S0, S1, S2, S3, S4, S5, S6, S7, S8 = 23, 24, 25, 26, 27, 28, 29, 30, 31
 
 # LA32 encoders.
@@ -76,6 +80,7 @@ def build_program():
     emit(i12(0x00A, T2, ZERO, 0xFFF))        # addi.w t2,r0,-1 -> 0xffffffff
     emit(r3(0x20, T3, T0, T1))               # add.w t3,t0,t1 -> 0x256
     emit(i12(0x00E, T4, ZERO, 0x0F0))        # t4 = 0xf0
+    emit(r3(0x2A, A7, T0, T4))               # or a7,t0,t4 -> 0x1f3
     emit(i12(0x00D, T5, T0, 0x0FF))          # andi t5,t0,0xff -> 0x23
     emit(i12(0x00E, T6, ZERO, 0x0F0))        # t6 = 0xf0
     emit(r3(0x2B, T7, T0, T6))               # xor t7,t0,t6 -> 0x1d3
@@ -84,12 +89,20 @@ def build_program():
     emit(r3(0x2F, S1, T2, S2))               # srl.w s1,t2,s2 -> 0x1fffffff
     pc_idx = len(prog)
     emit(pcaddu12i(T8, 1))                   # t8 = pc + 0x1000
+    pc_idx_neg = len(prog)
+    emit(pcaddu12i(TP, -1))                  # tp = pc - 0x1000
     emit(ldst(2, A1, A0, 0))                 # ld.w a1,0(a0) -> 0x11223344
     emit(ldst(0, A2, A0, 4))                 # ld.b a2,4(a0) -> 0xffffff80
     emit(ldst(6, T0, A0, 8))                 # st.w t0,8(a0)
     emit(ldst(4, T1, A0, 12))                # st.b t1,12(a0)
     emit(ldst(2, A3, A0, 8))                 # ld.w a3,8(a0) -> 0x123
     emit(ldst(2, A4, A0, 12))                # ld.w a4,12(a0) -> 0x33
+
+    # Negative load/store offsets: x = 0x80010008, -4(x) = data[4].
+    emit(lu12i(X, 0x80010))                  # x = 0x80010000
+    emit(i12(0x00E, X, X, 8))                # x = 0x80010008
+    emit(ldst(6, T0, X, -4))                 # st.w t0,-4(x)
+    emit(ldst(2, RA, X, -4))                 # ld.w ra,-4(x) -> 0x123
 
     # beq taken: skip the BAD store into s3.
     b = len(prog)
@@ -112,8 +125,14 @@ def build_program():
     emit(i12(0x00E, A5, ZERO, 0x555))
     emit(i12(0x00E, A6, ZERO, 0x666))
 
+    # Negative branch offset: loop fp=3 down to 0 with bne -1.
+    emit(i12(0x00E, FP, ZERO, 3))
+    loop_start = len(prog)
+    emit(i12(0x00A, FP, FP, 0xFFF))         # addi.w fp,fp,-1
+    emit(branch(0x17, FP, ZERO, -1))        # bne fp,zero,loop_start
+
     emit(0x80000000)                         # TEMU trap
-    return prog, labels, pc_idx
+    return prog, labels, pc_idx, pc_idx_neg
 
 
 def main():
@@ -159,7 +178,7 @@ def main():
         exe,
     )
 
-    prog, labels, pc_idx = build_program()
+    prog, labels, pc_idx, pc_idx_neg = build_program()
     run_dir = WORK / "run"
     run_dir.mkdir()
     (run_dir / "inst.bin").write_bytes(b"".join(struct.pack("<I", w) for w in prog))
@@ -200,6 +219,11 @@ def main():
         "$a4": 0x33,
         "$a5": 0x555,
         "$a6": 0x666,
+        "$a7": 0x1F3,
+        "$ra": 0x123,
+        "$tp": 0x80000000 + pc_idx_neg * 4 - 0x1000,
+        "$x": 0x80010008,
+        "$fp": 0,
         "$t0": 0x123,
         "$t1": 0x133,
         "$t2": 0xFFFFFFFF,
@@ -225,6 +249,9 @@ def main():
             print(out)
             raise SystemExit("%s: expected 0x%08x, got %s" % (name, want, got))
 
+    if mem.get(0x80010004) != 0x123:
+        print(out)
+        raise SystemExit("negative-offset st.w result mismatch: %s" % mem)
     if mem.get(0x80010008) != 0x123:
         print(out)
         raise SystemExit("st.w result mismatch: %s" % mem)

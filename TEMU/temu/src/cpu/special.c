@@ -31,11 +31,11 @@ make_helper(temu_trap) {
 
 }
 
-/* 2RI16 branch: rj = instr[9:5], rd = instr[4:0], offset = signext(si16) << 2 */
+/* 2RI16 branch: rj = instr[9:5], rd = instr[4:0], offset = signext(si16) * 4 */
 static int32_t decode_branch_offset(uint32_t instr) {
 	uint32_t imm16 = (instr >> 10) & 0xFFFF;
 	int32_t simm16 = (int32_t)(imm16 & 0x7FFF) - (int32_t)(imm16 & 0x8000);
-	return simm16 << 2;
+	return simm16 * 4;
 }
 
 static void take_branch(uint32_t instr) {

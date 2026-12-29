@@ -64,8 +64,10 @@ clean-temu:
 clean:
 	rm -f -r $(BUILD_DIR)
 	rm -f -r ./loongarch_sc/build
+	rm -f -r tests/a/.work
 	rm -f -r tests/c/.work
 	rm -f -r tests/b/.work
+	rm -f -r tests/a/__pycache__ tests/b/__pycache__ tests/c/__pycache__
 	rm -f log.txt
 	rm -f goldentrace.txt
 	rm -f *.bin
