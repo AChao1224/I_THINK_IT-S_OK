@@ -124,3 +124,10 @@ LoongArch 交叉工具链。
   两条路径互不依赖。
 - 如果后续课程 PDF 对表达式优先级或比较语义有额外规定，只需调整
   `expr.c` 中的解析层；`watchpoint.c` 和命令层不用动。
+
+## 审核后补修（2026-12-29）
+
+- 修复 `$ra` 被误判为数字寄存器的问题：`parse_register_name()` 现在只有在
+  `r` 后面的字符全部是数字时才走 `$rN` 路径，`$ra` 会继续回退到别名表。
+- `tests/b/test_expr_watchpoint.c` 增加 `$ra`、`$RA`、`$r1`、`$ra + 4` 用例。
+- `tests/b/test_b_integration.py` 增加 `p $ra` 命令级用例。

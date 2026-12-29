@@ -109,6 +109,7 @@ p 0xffffffff + 1
 p -1
 p $pc
 p $t0
+p $ra
 p $t0 == 0x12345678
 p 1 || 0 && 0
 p (1 + 2
@@ -138,6 +139,7 @@ q
         "Expression -1:\t0xffffffff\t4294967295",
         "Expression $pc:\t0x80000000\t2147483648",
         "Expression $t0:\t0x00000000\t0",
+        "Expression $ra:\t0x00000000\t0",
         "Expression $t0 == 0x12345678:\t0x00000000\t0",
         "Expression 1 || 0 && 0:\t0x00000001\t1",
         "Invalid expression: (1 + 2",

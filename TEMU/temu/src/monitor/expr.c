@@ -139,18 +139,19 @@ static bool parse_register_name(const char *name, int *index) {
     if (p != NULL && *p != '\0') {
         unsigned long value = 0;
 
-        while (*p != '\0') {
-            if (!isdigit((unsigned char)*p)) {
-                return false;
-            }
+        while (*p != '\0' && isdigit((unsigned char)*p)) {
             value = value * 10 + (unsigned long)(*p - '0');
             if (value > 31) {
                 return false;
             }
             p ++;
         }
-        *index = (int)value;
-        return true;
+        if (*p == '\0') {
+            *index = (int)value;
+            return true;
+        }
+        /* Not a pure numeric register (for example "$ra"); fall through
+         * to the alias table instead of rejecting it here. */
     }
 
     len = strlen(name);

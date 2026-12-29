@@ -75,6 +75,7 @@ static void expect_false(bool actual, const char *what) {
 static void test_expressions(void) {
     memset(&cpu, 0, sizeof(cpu));
     cpu.pc = 0x80000000;
+    cpu.gpr[1]._32 = 0x00000001;   /* $ra / $r1 */
     cpu.gpr[12]._32 = 0x12345678;  /* $t0 */
     cpu.gpr[13]._32 = 0x0000000c;  /* $t1 */
     cpu.gpr[21]._32 = 0x00000021;  /* $u0 / $x */
@@ -145,6 +146,10 @@ static void test_expressions(void) {
     expect_value("$T0 + 4", 0x1234567c);
     expect_value("$r12", 0x12345678);
     expect_value("$12", 0x12345678);
+    expect_value("$ra", 0x00000001);
+    expect_value("$RA", 0x00000001);
+    expect_value("$r1", 0x00000001);
+    expect_value("$ra + 4", 0x00000005);
     expect_value("$t1 == 12", 1);
     expect_value("$zero", 0);
     expect_value("$r0", 0);

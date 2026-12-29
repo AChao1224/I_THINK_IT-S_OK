@@ -89,7 +89,7 @@ python tests/a/test_la32_cpu.py        -> LA32 CPU regression test: PASS
 ## 给 B/C 的接口提醒
 
 - `cpu_exec()` 中的 `golden_trace_record()` 和 `wp_check_all()` 调用点保持不变。
-- B 的 `expr.c` / `watchpoint.c` 仍是脚手架，生产版 `make run` 需要 B 实现后才能完整链接；A 的回归测试使用了 `tests/c/mocks/`。
+- B 的 `expr.c` / `watchpoint.c` 已由后续提交 `490073c` 实现；生产版可以使用真实 B 模块链接。A 的回归测试为了独立验证 CPU，仍使用 `tests/c/mocks/`。
 - Golden Trace 目前由 C 负责，LA32 解码已覆盖这 17 条指令；A 未改 `golden_trace.c`。
 - 若后续新增 17 条之外的指令，请同步补充 `golden_trace_decode_dest()` 白名单。
 
