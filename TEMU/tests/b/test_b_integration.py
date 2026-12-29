@@ -89,6 +89,36 @@ def main() -> int:
         "-I", str(C_DIR / "readline_stub"),
     ]
 
+    # 0. B's C-level unit test (expressions + watchpoint pool).
+    unit_binary = WORK / ("test_expr_watchpoint.exe" if os.name == "nt" else "test_expr_watchpoint")
+    ctest.compile_binary(
+        compiler,
+        compiler_flags + include_flags,
+        [
+            str(HERE / "test_expr_watchpoint.c"),
+            str(ROOT / "temu" / "src" / "monitor" / "expr.c"),
+            str(ROOT / "temu" / "src" / "monitor" / "watchpoint.c"),
+            str(ROOT / "temu" / "src" / "cpu" / "reg.c"),
+        ],
+        unit_binary,
+    )
+    unit_result = ctest.run([str(unit_binary)], cwd=WORK)
+    unit_stdout = unit_result.stdout.decode("utf-8", "replace")
+    unit_stderr = unit_result.stderr.decode("utf-8", "replace")
+    ctest.check(
+        unit_result.returncode == 0,
+        "B unit test exited non-zero",
+        unit_stdout,
+        unit_stderr,
+    )
+    ctest.check(
+        "B unit test: PASS" in unit_stdout,
+        "B unit test did not report PASS",
+        unit_stdout,
+        unit_stderr,
+    )
+    print("B unit test: PASS")
+
     sources = [ROOT / "temu" / "src" / "main.c"]
     for subdir in ("cpu", "memory", "monitor"):
         sources.extend(sorted((ROOT / "temu" / "src" / subdir).glob("*.c")))

@@ -77,7 +77,7 @@ python3 tests/b/test_b_integration.py
 测试产物（命令、stdout、`inst.bin`/`data.bin`）保存在 `tests/b/.work/`，
 该目录已被 Git 忽略。
 
-B 的 C 单元测试单独编译运行：
+`make test-b` 会先编译运行 C 单元测试，再运行命令级集成测试。也可以单独编译运行：
 
 ```bash
 gcc -std=gnu99 -Wall -Werror \

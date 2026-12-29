@@ -131,3 +131,7 @@ LoongArch 交叉工具链。
   `r` 后面的字符全部是数字时才走 `$rN` 路径，`$ra` 会继续回退到别名表。
 - `tests/b/test_expr_watchpoint.c` 增加 `$ra`、`$RA`、`$r1`、`$ra + 4` 用例。
 - `tests/b/test_b_integration.py` 增加 `p $ra` 命令级用例。
+- `make test-b` 现在会先编译运行 `test_expr_watchpoint.c` 单元测试，再运行
+  命令级集成测试；`tests/b/README.md` 同步说明。
+- 更新 `A_CHANGES.md`、`tests/c/README.md` 中仍把 B 描述为“未实现/无法链接”的
+  历史文字；当前生产版已可使用真实 B 模块链接。

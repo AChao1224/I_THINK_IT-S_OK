@@ -53,8 +53,9 @@ test-c:
 test-a:
 	$(PYTHON) tests/a/test_la32_cpu.py
 
-# B's expression/watchpoint regression uses the real B modules, the real CPU
-# core, C's command layer and only the portable readline stub.
+# B's expression/watchpoint regression runs B's C unit test and then the
+# command-level integration test using the real B modules, real CPU core,
+# C's command layer and only the portable readline stub.
 test-b:
 	$(PYTHON) tests/b/test_b_integration.py
 
