@@ -20,3 +20,11 @@
 · (3). 如果需要重新编译测试程序和temu仿真器源代码，请在TEMU工程根目录下输入“make clean”，然后重复前两步。
 
 · (4). 如果只想编译temu仿真器源代码，请在TEMU工程根目录下输入“make clean-temu”，然后再输入“make run”即可。
+
+# 3. C 负责的调试命令与 Golden Trace
+
+- 调试命令：`si [N]`、`info r`、`info w`、`p EXPR`、`x N EXPR`、`w EXPR`、`d N`。
+- Golden Trace 输出：运行目录下的 `goldentrace.txt`；每条指令一行，记录 PC、写寄存器编号和写入值，过滤分支与 Store 指令。
+- 详细接口、与 A/B 的集成约定以及测试方法见 [`tests/c/README.md`](tests/c/README.md)。
+- 运行 C 的回归测试：在 TEMU 根目录执行 `make test-c`（或 `python3 tests/c/test_c_integration.py`）。
+- 注意：C 的测试用测试替身模拟 B 的表达式和监视点模块；生产版 `make run` 需要等 B 按 `tests/c/README.md` 中的接口实现 `expr()` 和 `wp_*` 函数后才能完整链接。

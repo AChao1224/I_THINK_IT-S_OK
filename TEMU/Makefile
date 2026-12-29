@@ -1,6 +1,8 @@
 include loongarch_sc/src/Makefile.testcase
 
-.PHONY: run clean
+.PHONY: run clean test-c
+
+PYTHON ?= python3
 
 ifndef INCLUDE_DIR
 INCLUDE_DIR := ./temu/include
@@ -42,12 +44,20 @@ $(BUILD_DIR)$(TEMU_TARGET):
 run: $(BUILD_DIR)$(TEMU_TARGET)
 	@./$(BUILD_DIR)$(TEMU_TARGET) $(USER_PROGRAM)
 
+# C's command/trace regression tests use test doubles for B's expression and
+# watchpoint modules, so they need neither a LoongArch cross-toolchain nor
+# libreadline.
+test-c:
+	$(PYTHON) tests/c/test_c_integration.py
+
 clean-temu:
 	rm -f -r $(BUILD_DIR)
 
 clean:
 	rm -f -r $(BUILD_DIR)
 	rm -f -r ./loongarch_sc/build
+	rm -f -r tests/c/.work
 	rm -f log.txt
+	rm -f goldentrace.txt
 	rm -f *.bin
 

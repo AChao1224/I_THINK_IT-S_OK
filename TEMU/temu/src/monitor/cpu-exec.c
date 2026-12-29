@@ -1,5 +1,7 @@
 #include "monitor.h"
 #include "helper.h"
+#include "golden_trace.h"
+#include "watchpoint.h"
 
 /* The assembly code of instructions executed is only output to the screen
  * when the number of instructions executed is less than this value.
@@ -24,7 +26,7 @@ void print_bin_instr(uint32_t pc) {
 	sprintf(asm_buf + l, "%*.s", 8, "");
 }
 
-/* Simulate how the MiniMIPS32 CPU works. */
+/* Simulate how the LoongArch32 CPU works. */
 void cpu_exec(volatile uint32_t n) {
 	
 	uint32_t pc;
@@ -40,7 +42,9 @@ void cpu_exec(volatile uint32_t n) {
 
 	for(; n > 0; n --) {
 
+		uint32_t trace_pc = cpu.pc;
 		pc = cpu.pc & 0x7FFFFFFF;  //map the virtual address to the physical address, e.g. the highest bit in cpu.pc are cleared
+		uint32_t trace_instr = instr_fetch(pc, 4);
 		
 #ifdef DEBUG
 		uint32_t pc_temp = pc;
@@ -56,6 +60,16 @@ void cpu_exec(volatile uint32_t n) {
 
 		cpu.pc += 4;
 
+		/*
+		 * Golden Trace hook (C's module). Record after the register
+		 * writeback, using the architectural PC of this instruction.
+		 */
+		uint32_t trace_gpr[32];
+		for(int i = 0; i < 32; i ++) {
+			trace_gpr[i] = cpu.gpr[i]._32;
+		}
+		golden_trace_record(trace_pc, trace_instr, trace_gpr);
+
 #ifdef DEBUG
 		print_bin_instr(pc_temp);
 		strcat(asm_buf, assembly);
@@ -65,7 +79,15 @@ void cpu_exec(volatile uint32_t n) {
 		}
 #endif
 
-		/* TODO: check watchpoints here. */
+		/*
+		 * B's watchpoint module inspects all active expressions after
+		 * each instruction. It prints the trigger message and updates
+		 * its saved value; the CPU loop sets STOP and returns.
+		 */
+		if(temu_state == RUNNING && wp_check_all()) {
+			temu_state = STOP;
+			return;
+		}
 
 
 		if(temu_state != RUNNING) { return; }

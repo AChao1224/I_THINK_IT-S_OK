@@ -1,4 +1,5 @@
 #include "temu.h"
+#include "golden_trace.h"
 
 #define ENTRY_START 0x80000000
 
@@ -26,6 +27,9 @@ void init_monitor(int argc, char *argv[]) {
 	/* Open the log file. */
 	exec_file = argv[1];
 	init_log();
+
+	/* Open the Golden Trace output file. */
+	golden_trace_init();
 
 	/* Compile the regular expressions. */
 	init_regex();
