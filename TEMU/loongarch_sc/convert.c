@@ -8,14 +8,18 @@ int main(int argc, char* argv[])
 	FILE *in;
 	FILE *out;
 
-	uint8_t *file_bin_name = malloc(80);
-	uint8_t *file_data_name = malloc(80);
+	char file_bin_name[256];
+	char file_data_name[256];
 
 	int i,j,k,n;
 	unsigned char mem[32];
 
-	strcat(file_bin_name, argv[1]);  
-	strcat(file_data_name, argv[2]);
+	if (argc < 3) {
+		fprintf(stderr, "usage: %s <inst.bin> <data.bin>\n", argv[0]);
+		return 1;
+	}
+	snprintf(file_bin_name, sizeof(file_bin_name), "%s", argv[1]);
+	snprintf(file_data_name, sizeof(file_data_name), "%s", argv[2]);
 
     	in = fopen(file_bin_name, "rb");
     	out = fopen("inst_rom.coe","w");

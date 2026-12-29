@@ -1,6 +1,6 @@
 include loongarch_sc/src/Makefile.testcase
 
-.PHONY: run clean test-c
+.PHONY: run clean test-c test-a
 
 PYTHON ?= python3
 
@@ -49,6 +49,9 @@ run: $(BUILD_DIR)$(TEMU_TARGET)
 # libreadline.
 test-c:
 	$(PYTHON) tests/c/test_c_integration.py
+
+test-a:
+	$(PYTHON) tests/a/test_la32_cpu.py
 
 clean-temu:
 	rm -f -r $(BUILD_DIR)

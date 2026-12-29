@@ -31,6 +31,13 @@ static inline int check_reg_index(int index) {
 
 #define reg_w(index) (cpu.gpr[check_reg_index(index)]._32)
 
+/* Write to a GPR. r0 is hard-wired to zero, so writes to r0 are ignored. */
+static inline void reg_write(int index, uint32_t value) {
+	if (index != 0) {
+		cpu.gpr[check_reg_index(index)]._32 = value;
+	}
+}
+
 extern const char* regfile[];
 
 #endif

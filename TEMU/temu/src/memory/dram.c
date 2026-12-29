@@ -108,7 +108,9 @@ uint32_t dram_read(uint32_t addr, size_t len) {
 		ddr3_read(addr + BURST_LEN, temp + BURST_LEN);
 	}
 
-	return unalign_rw(temp + offset, 4);
+	uint32_t value;
+	memcpy(&value, temp + offset, sizeof(value));
+	return value;
 }
 
 void dram_write(uint32_t addr, size_t len, uint32_t data) {
@@ -117,7 +119,7 @@ void dram_write(uint32_t addr, size_t len, uint32_t data) {
 	uint8_t mask[2 * BURST_LEN];
 	memset(mask, 0, 2 * BURST_LEN);
 
-	*(uint32_t *)(temp + offset) = data;
+	memcpy(temp + offset, &data, sizeof(data));
 	memset(mask + offset, 1, len);
 
 	ddr3_write(addr, temp, mask);
